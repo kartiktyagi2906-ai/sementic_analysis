@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Semantic Analytics & Emotion AI Engine</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header / Navigation -->
+        <header class="navbar">
+            <div class="logo">
+                <i class="fa-solid fa-brain-circuit glow-icon"></i>
+                <div class="logo-text">
+                    <h1>SemanTech <span>AI</span></h1>
+                    <p>NLP, Sentiment & Emotion Intelligence Engine</p>
+                </div>
+            </div>
+            <nav class="nav-tabs">
+                <button class="tab-btn active" data-tab="playground-tab"><i class="fa-solid fa-wand-magic-sparkles"></i> Playground</button>
+                <button class="tab-btn" data-tab="preprocessing-tab"><i class="fa-solid fa-filter"></i> Preprocessing</button>
+                <button class="tab-btn" data-tab="benchmarks-tab"><i class="fa-solid fa-chart-line"></i> Model Benchmarks</button>
+                <button class="tab-btn" data-tab="research-tab"><i class="fa-solid fa-book-bookmark"></i> Research & Insights</button>
+            </nav>
+        </header>
+
+        <!-- Main Content Area -->
+        <main class="content-body">
+            <!-- TAB 1: PLAYGROUND -->
+            <section id="playground-tab" class="tab-content active">
+                <div class="grid-2col">
+                    <!-- Left: Input Panel -->
+                    <div class="card input-card">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-pen-nib"></i> Input Text Analysis</h3>
+                            <span class="badge live-badge"><i class="fa-solid fa-circle"></i> Engine Ready</span>
+                        </div>
+                        <div class="card-body">
+                            <textarea id="analyze-input" placeholder="Type or paste any text here to analyze meaning, sentiment, emotion, keywords, and entities..." rows="6">I am absolutely overjoyed and humbled to receive this international innovation award today! Thank you to everyone at Google DeepMind and Microsoft for your endless support in New York.</textarea>
+                            
+                            <div class="quick-samples">
+                                <span>Try Sample:</span>
+                                <button class="sample-btn" data-sample="I am completely heartbroken and hopeless after losing my closest friend in the storm.">Sadness</button>
+                                <button class="sample-btn" data-sample="I am furious at how unfair and dishonest this corrupt decision was!">Anger</button>
+                                <button class="sample-btn" data-sample="I am terrified of what mysterious sound was coming from the dark alley at midnight.">Fear</button>
+                                <button class="sample-btn" data-sample="Wow, what an extraordinary and astonishing surprise, I never expected this!">Surprise</button>
+                            </div>
+
+                            <button id="analyze-btn" class="primary-btn"><i class="fa-solid fa-bolt"></i> Analyze Semantics & Emotion</button>
+                        </div>
+                    </div>
+
+                    <!-- Right: Quick Summary Cards -->
+                    <div class="card summary-card">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-gauge-high"></i> Semantic Overview</h3>
+                        </div>
+                        <div class="card-body metrics-grid">
+                            <div class="metric-box">
+                                <h4>Primary Emotion</h4>
+                                <div id="top-emotion-display" class="highlight-val emotion-tag">--</div>
+                                <small id="emotion-confidence-text">Confidence: --%</small>
+                            </div>
+                            <div class="metric-box">
+                                <h4>Sentiment Polarity</h4>
+                                <div id="sentiment-polarity-display" class="highlight-val">0.00</div>
+                                <small id="sentiment-label-text">Neutral</small>
+                            </div>
+                            <div class="metric-box">
+                                <h4>Subjectivity</h4>
+                                <div id="sentiment-subjectivity-display" class="highlight-val">0.00</div>
+                                <small>0.0 (Objective) - 1.0 (Subjective)</small>
+                            </div>
+                            <div class="metric-box">
+                                <h4>Keywords Count</h4>
+                                <div id="keywords-count-display" class="highlight-val">0</div>
+                                <small>Extracted via TF-IDF</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Results Row: Predictions & Semantics -->
+                <div class="grid-3col margin-top">
+                    <!-- Emotion Probabilities Chart Card -->
+                    <div class="card col-span-2">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-chart-pie"></i> Multi-Model Emotion Distribution</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="chart-container">
+                                <canvas id="emotionChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Model Comparison Leaderboard -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-list-check"></i> Model Predictions Matrix</h3>
+                        </div>
+                        <div class="card-body">
+                            <ul id="model-matrix-list" class="model-matrix-list">
+                                <li class="loading-state">Click 'Analyze' to execute multi-model inference.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Entities & Keywords Row -->
+                <div class="grid-2col margin-top">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-key"></i> Extracted Keywords (TF-IDF)</h3>
+                        </div>
+                        <div class="card-body">
+                            <div id="keywords-container" class="tags-container">
+                                <span class="placeholder-text">Keywords will appear here after analysis.</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-tags"></i> Named Entities Recognition (NER)</h3>
+                        </div>
+                        <div class="card-body">
+                            <div id="entities-container" class="tags-container">
+                                <span class="placeholder-text">Entities (Persons, Orgs, Locations) will appear here.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 2: PREPROCESSING EXPLORER -->
+            <section id="preprocessing-tab" class="tab-content">
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fa-solid fa-gears"></i> End-to-End NLP Data Pipeline Breakdown</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="pipeline-grid">
+                            <div class="pipe-box">
+                                <h4><i class="fa-solid fa-broom"></i> 1. Data Cleaning</h4>
+                                <p id="pipe-cleaned" class="code-block">Input text normalized, URLs/special chars removed.</p>
+                            </div>
+                            <div class="pipe-box">
+                                <h4><i class="fa-solid fa-scissors"></i> 2. Tokenization</h4>
+                                <div id="pipe-tokens" class="tokens-flex"></div>
+                            </div>
+                            <div class="pipe-box">
+                                <h4><i class="fa-solid fa-filter"></i> 3. Stop-words Removal</h4>
+                                <div id="pipe-nostop" class="tokens-flex"></div>
+                            </div>
+                            <div class="pipe-box">
+                                <h4><i class="fa-solid fa-seedling"></i> 4. Stemming (Porter vs Snowball)</h4>
+                                <div class="compare-stems">
+                                    <div><strong>Porter:</strong> <span id="pipe-porter"></span></div>
+                                    <div><strong>Snowball:</strong> <span id="pipe-snowball"></span></div>
+                                </div>
+                            </div>
+                            <div class="pipe-box col-span-full">
+                                <h4><i class="fa-solid fa-brain"></i> 5. Lemmatization (WordNet & spaCy)</h4>
+                                <div id="pipe-lemmas" class="tokens-flex"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 3: MODEL BENCHMARKS -->
+            <section id="benchmarks-tab" class="tab-content">
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fa-solid fa-trophy"></i> Machine Learning vs Deep Learning Performance Comparison</h3>
+                        <button id="fetch-metrics-btn" class="secondary-btn"><i class="fa-solid fa-rotate-right"></i> Refresh Benchmarks</button>
+                    </div>
+                    <div class="card-body">
+                        <!-- Metrics Table -->
+                        <div class="table-responsive">
+                            <table class="metrics-table">
+                                <thead>
+                                    <tr>
+                                        <th>Model Architecture</th>
+                                        <th>Accuracy</th>
+                                        <th>Precision (Macro)</th>
+                                        <th>Recall (Macro)</th>
+                                        <th>F1-Score (Macro)</th>
+                                        <th>Type</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="metrics-tbody">
+                                    <tr><td colspan="6" class="text-center">Loading benchmark data...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Embedded Plots Grid -->
+                        <div class="grid-2col margin-top">
+                            <div class="chart-box-card">
+                                <h4>Evaluation Comparison Bar Chart</h4>
+                                <img id="img-comparison" src="/static/images/model_comparison.png" alt="Model Comparison Plot" onerror="this.src='https://via.placeholder.com/600x400?text=Run+Evaluate.py+to+Generate+Plot'">
+                            </div>
+                            <div class="chart-box-card">
+                                <h4>Multi-Model Confusion Matrices</h4>
+                                <img id="img-confusion" src="/static/images/confusion_matrices.png" alt="Confusion Matrix Plot" onerror="this.src='https://via.placeholder.com/600x400?text=Run+Evaluate.py+to+Generate+Plot'">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 4: RESEARCH & INSIGHTS -->
+            <section id="research-tab" class="tab-content">
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fa-solid fa-newspaper"></i> Academic Research Proposals & Future Scope</h3>
+                    </div>
+                    <div class="card-body research-body">
+                        <div class="research-card">
+                            <h4>Paper Idea 1: Hybrid TF-IDF and Transformer Embedding Fusion for Fine-Grained Emotion Recognition</h4>
+                            <p><strong>Abstract:</strong> Proposes a dual-stream neural architecture fusing sparse n-gram lexical features with contextual DistilBERT dense embeddings to mitigate out-of-vocabulary slang while capturing subtle emotional nuances in short social media text.</p>
+                        </div>
+                        <div class="research-card">
+                            <h4>Paper Idea 2: Cross-Domain Sentiment and Emotion Alignment via Contrastive Learning</h4>
+                            <p><strong>Abstract:</strong> Investigates contrastive representation alignment to adapt emotion detection models across disparate domains (product reviews vs clinical notes) without extensive fine-tuning annotations.</p>
+                        </div>
+                        <div class="research-card">
+                            <h4>Paper Idea 3: Explainable Emotion AI: Integrating Attention Weights with POS-Guided Saliency Maps</h4>
+                            <p><strong>Abstract:</strong> Develops a model interpretability framework combining Transformer attention maps with spaCy linguistic part-of-speech dependency trees to explain multi-class emotion triggers.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>&copy; 2026 SemanTech AI System | Built with Python, NLTK, spaCy, Transformers, Scikit-learn & Flask</p>
+        </footer>
+    </div>
+
+    <!-- Custom JavaScript -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
